@@ -170,10 +170,10 @@ dialog [class*="bg-background"],
   background-color: rgba(6, 9, 16, 0.55) !important;
 }}
 
-/* Tarjetas HUD de mensajes y diálogos */
+/* Tarjetas HUD de mensajes y diálogos (sin afectar barras de progreso bg-secondary-foreground) */
 [class*="bg-card"],
-[class*="bg-muted"],
-[class*="bg-secondary"],
+[class*="bg-muted"]:not(.h-1):not(.h-1\\.5):not(.h-2),
+.bg-secondary,
 div.group\\/message {{
   background-color: rgba(8, 13, 25, 0.88) !important;
   border: 1px solid rgba(0, 240, 255, 0.22) !important;
@@ -182,6 +182,32 @@ div.group\\/message {{
   -webkit-backdrop-filter: blur(14px) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 240, 255, 0.03) !important;
   transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}}
+
+/* Barras de progreso de cuota de modelos (Model Quota) y tooltips */
+.h-1.bg-muted,
+.h-1\\.5.bg-muted,
+.h-2.bg-muted {{
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}}
+
+.bg-secondary-foreground {{
+  background-color: #00f0ff !important;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.65) !important;
+  border: none !important;
+}}
+
+[role="tooltip"],
+.react-tooltip {{
+  background-color: rgba(6, 10, 20, 0.98) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(0, 240, 255, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85) !important;
+  z-index: 99999 !important;
 }}
 
 div.group\\/message:hover {{
