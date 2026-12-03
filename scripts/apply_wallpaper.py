@@ -419,14 +419,16 @@ async def inject_live(css_content):
         """
         injected = 0
         for p in pages:
+            if p.get("type") != "page":
+                continue
             ws_url = p.get("webSocketDebuggerUrl")
             if not ws_url:
                 continue
             try:
-                async with websockets.connect(ws_url, max_size=25*1024*1024) as ws:
+                async with websockets.connect(ws_url, max_size=25*1024*1024, open_timeout=3) as ws:
                     msg = {"id": 1, "method": "Runtime.evaluate", "params": {"expression": js, "returnByValue": True}}
-                    await ws.send(json.dumps(msg))
-                    await ws.recv()
+                    await asyncio.wait_for(ws.send(json.dumps(msg)), timeout=3.0)
+                    await asyncio.wait_for(ws.recv(), timeout=3.0)
                     injected += 1
             except Exception:
                 pass
