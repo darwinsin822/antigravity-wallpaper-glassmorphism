@@ -88,21 +88,76 @@ body::before {{
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  background: radial-gradient(circle at center, rgba(5, 8, 18, 0.35) 0%, rgba(3, 5, 12, 0.75) 100%) !important;
+  background: radial-gradient(circle at center, rgba(4, 7, 16, 0.50) 0%, rgba(2, 4, 12, 0.80) 100%) !important;
   pointer-events: none !important;
   z-index: 0 !important;
 }}
 
-.bg-background,
-[class*="bg-background"] {{
+/* Solo el contenedor raíz de pantalla completa debe ser transparente para mostrar el wallpaper */
+div.h-screen.w-screen.bg-background,
+#root > .bg-background,
+body > div > .bg-background {{
   background-color: transparent !important;
+}}
+
+/* Encabezados pegajosos (sticky) y tarjetas de comandos con bg-background */
+div.sticky.bg-background,
+[class*="sticky"][class*="bg-background"] {{
+  background-color: rgba(6, 10, 20, 0.92) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18) !important;
+}}
+
+[class*="group/run-command"].bg-background,
+.rounded-lg.border.bg-background {{
+  background-color: rgba(8, 13, 25, 0.90) !important;
+  border-color: rgba(0, 240, 255, 0.25) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}}
+
+/* Modales, Configuraciones (Settings), Diálogos, Popovers y Menús: fondo sólido-translúcido de alto contraste */
+dialog,
+[role="dialog"],
+[role="alertdialog"],
+[aria-modal="true"],
+[data-radix-popper-content-wrapper] > *,
+.bg-popover,
+[class*="bg-popover"],
+[role="menu"],
+[role="listbox"] {{
+  background-color: rgba(6, 10, 20, 0.96) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(0, 240, 255, 0.35) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.90), 0 0 24px rgba(0, 240, 255, 0.15) !important;
+}}
+
+[role="dialog"] .bg-background,
+[role="dialog"] [class*="bg-background"],
+dialog .bg-background,
+dialog [class*="bg-background"],
+[aria-modal="true"] .bg-background,
+[aria-modal="true"] [class*="bg-background"],
+[role="dialog"] .agy-sheet {{
+  background-color: rgba(6, 10, 20, 0.96) !important;
+}}
+
+/* Oscurecer el fondo detrás de los modales/configuraciones para evitar cruce visual */
+[data-state="open"].fixed.inset-0,
+.fixed.inset-0[class*="bg-black"],
+.fixed.inset-0[class*="backdrop"] {{
+  background-color: rgba(2, 4, 10, 0.72) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
 }}
 
 /* Sidebar Cyberpunk HUD con borde de neón cian */
 .bg-sidebar,
 [class*="bg-sidebar"],
 [data-testid="sidebar"] {{
-  background-color: rgba(6, 9, 18, 0.82) !important;
+  background-color: rgba(6, 9, 18, 0.88) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
   border-right: 1px solid rgba(0, 240, 255, 0.22) !important;
@@ -112,7 +167,7 @@ body::before {{
 /* Panel principal y área de chat */
 .agy-sheet,
 .browser-hole-opaque {{
-  background-color: rgba(6, 9, 16, 0.40) !important;
+  background-color: rgba(6, 9, 16, 0.55) !important;
 }}
 
 /* Tarjetas HUD de mensajes y diálogos */
@@ -120,8 +175,8 @@ body::before {{
 [class*="bg-muted"],
 [class*="bg-secondary"],
 div.group\\/message {{
-  background-color: rgba(9, 14, 26, 0.84) !important;
-  border: 1px solid rgba(0, 240, 255, 0.20) !important;
+  background-color: rgba(8, 13, 25, 0.88) !important;
+  border: 1px solid rgba(0, 240, 255, 0.22) !important;
   border-radius: 8px !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
@@ -138,14 +193,14 @@ div.group\\/message:hover {{
 .text-foreground,
 [class*="text-foreground"],
 p, span, li {{
-  color: #f1f5f9 !important;
+  color: #f8fafc !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
 }}
 
 .text-secondary-foreground,
 [class*="text-secondary-foreground"],
 .text-muted-foreground {{
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
 }}
 
 /* Encabezados y títulos con resplandor cian */
