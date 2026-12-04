@@ -16,7 +16,12 @@ except ImportError:
     print("❌ Instala websockets para ejecutar este script: pip install websockets")
     sys.exit(1)
 
-PORT_FILE = os.path.expanduser("~/.config/Antigravity/DevToolsActivePort")
+try:
+    from paths import get_devtools_port_file
+except ImportError:
+    from scripts.paths import get_devtools_port_file
+
+PORT_FILE = get_devtools_port_file()
 
 async def test():
     if not os.path.exists(PORT_FILE):

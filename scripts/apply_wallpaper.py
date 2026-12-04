@@ -380,10 +380,30 @@ body::before {{
   z-index: 0 !important;
 }}
 
-/* Contenedor principal de la aplicación Antigravity */
-.bg-background,
-[class*="bg-background"] {{
+/* Solo el contenedor raíz de pantalla completa debe ser transparente para mostrar el wallpaper */
+div.h-screen.w-screen.bg-background,
+#root > .bg-background,
+body > div > .bg-background {{
   background-color: transparent !important;
+}}
+
+/* Modales, Configuraciones (Settings), Diálogos y Popovers con alto contraste */
+dialog,
+[role="dialog"],
+[role="alertdialog"],
+[aria-modal="true"],
+[data-radix-popper-content-wrapper] > *,
+.bg-popover,
+[class*="bg-popover"],
+[role="menu"],
+[role="listbox"],
+[role="dialog"] .bg-background,
+[role="dialog"] [class*="bg-background"],
+dialog .bg-background,
+div.sticky.bg-background {{
+  background-color: rgba(12, 16, 24, 0.96) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
 }}
 
 /* Sidebar y navegación con Glassmorphism suave */
@@ -403,8 +423,8 @@ body::before {{
 
 /* Tarjetas de mensajes, bloques y diálogos: legibilidad 100% nítida */
 [class*="bg-card"],
-[class*="bg-muted"],
-[class*="bg-secondary"],
+[class*="bg-muted"]:not(.h-1):not(.h-1\\.5):not(.h-2),
+.bg-secondary,
 div.group\\/message {{
   background-color: rgba(14, 18, 28, 0.82) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
