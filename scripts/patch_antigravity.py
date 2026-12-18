@@ -106,19 +106,24 @@ def patch_asar(asar_path):
         start_marker = ipc_code.find("    // === Canal IPC")
         end_marker = ipc_code.find("});", start_marker)
         if start_marker != -1 and end_marker != -1:
-            ipc_code = ipc_code[:start_marker] + ipc_code[end_marker + 3:].lstrip("\n")
+            ipc_code = ipc_code[:start_marker] + "    " + ipc_code[end_marker + 3:].lstrip()
 
-    ipc_hook = """    // === Canal IPC seguro para leer wallpaper.css ===
+    ipc_hook = """    // === Canal IPC optimizado con verificación mtimeMs (cero lecturas innecesarias) ===
     electron_1.ipcMain.removeHandler?.('agy:get-wallpaper-css');
-    electron_1.ipcMain.handle('agy:get-wallpaper-css', async () => {
+    electron_1.ipcMain.handle('agy:get-wallpaper-css', async (_event, knownMtime) => {
         try {
             const osMod = require('os');
             const pathMod = require('path');
             const fsSyncMod = require('fs');
             const p = pathMod.join(osMod.homedir(), '.gemini', 'antigravity', 'custom', 'wallpaper.css');
-            return fsSyncMod.existsSync(p) ? fsSyncMod.readFileSync(p, 'utf-8') : '';
+            if (!fsSyncMod.existsSync(p)) return { unchanged: false, mtime: 0, css: '' };
+            const mtime = fsSyncMod.statSync(p).mtimeMs;
+            if (typeof knownMtime === 'number' && knownMtime === mtime) {
+                return { unchanged: true, mtime };
+            }
+            return { unchanged: false, mtime, css: fsSyncMod.readFileSync(p, 'utf-8') };
         } catch (_) {
-            return '';
+            return { unchanged: false, mtime: 0, css: '' };
         }
     });"""
 
@@ -132,8 +137,8 @@ def patch_asar(asar_path):
     with open(ipc_path, "w", encoding="utf-8") as f:
         f.write(ipc_code)
 
-    # --- 2. Parchear preload.js: Inyección asíncrona segura en ventana Hub principal ---
-    print("3. Parcheando preload.js con inyección asíncrona segura (sin deadlocks)...")
+    # --- 2. Parchear preload.js: Inyección asíncrona de ultra bajo impacto ---
+    print("3. Parcheando preload.js con inyección asíncrona optimizada (mtime + head observer)...")
     with open(preload_path, "r", encoding="utf-8") as f:
         preload_code = f.read()
 
@@ -146,7 +151,7 @@ def patch_asar(asar_path):
 
     preload_patch = """
 // ============================================================================
-// SISTEMA PERMANENTE DE WALLPAPER CYBERPUNK / GLASSMORPHISM (SAFE ASYNC V3)
+// SISTEMA PERMANENTE DE WALLPAPER CYBERPUNK / GLASSMORPHISM (OPTIMIZED V3.1)
 // ============================================================================
 (function() {
     try {
@@ -160,6 +165,7 @@ def patch_asar(asar_path):
 
         const STYLE_ID = 'agy-wallpaper-css';
         let cachedCss = '';
+        let knownMtime = -1;
         let fetching = false;
 
         function applyCachedStyle() {
@@ -188,16 +194,31 @@ def patch_asar(asar_path):
             fetching = true;
             try {
                 if (typeof electron_1 !== 'undefined' && electron_1.ipcRenderer && typeof electron_1.ipcRenderer.invoke === 'function') {
-                    const css = await electron_1.ipcRenderer.invoke('agy:get-wallpaper-css');
-                    if (css && css !== cachedCss) {
-                        cachedCss = css;
+                    const res = await electron_1.ipcRenderer.invoke('agy:get-wallpaper-css', knownMtime);
+                    if (res && typeof res === 'object') {
+                        if (!res.unchanged && typeof res.css === 'string') {
+                            cachedCss = res.css;
+                            knownMtime = typeof res.mtime === 'number' ? res.mtime : -1;
+                            applyCachedStyle();
+                            return;
+                        }
+                        if (typeof res.mtime === 'number') {
+                            knownMtime = res.mtime;
+                        }
+                    } else if (typeof res === 'string' && res && res !== cachedCss) {
+                        cachedCss = res;
+                        applyCachedStyle();
+                        return;
                     }
                 }
             } catch (_) {
             } finally {
                 fetching = false;
             }
-            applyCachedStyle();
+            const doc = typeof document !== 'undefined' ? document : (g.document || null);
+            if (cachedCss && doc && !doc.getElementById(STYLE_ID)) {
+                applyCachedStyle();
+            }
         }
 
         void refreshCssAndApply();
@@ -209,7 +230,9 @@ def patch_asar(asar_path):
         function setupObserver() {
             try {
                 const doc = typeof document !== 'undefined' ? document : (g.document || null);
-                if (!doc || !doc.documentElement) return;
+                if (!doc) return;
+                const obsTarget = doc.head || doc.documentElement;
+                if (!obsTarget) return;
                 const Obs = typeof MutationObserver !== 'undefined' ? MutationObserver : g.MutationObserver;
                 if (typeof Obs === 'function') {
                     const observer = new Obs(() => {
@@ -217,13 +240,18 @@ def patch_asar(asar_path):
                             applyCachedStyle();
                         }
                     });
-                    observer.observe(doc.documentElement, { childList: true, subtree: true });
+                    // Solo observar hijos directos de <head> evita disparos en cada token del chat
+                    observer.observe(obsTarget, { childList: true, subtree: false });
                 }
             } catch (_) {}
         }
 
         setupObserver();
-        setInterval(() => { void refreshCssAndApply(); }, 2500);
+        setInterval(() => {
+            const doc = typeof document !== 'undefined' ? document : (g.document || null);
+            if (doc && doc.hidden) return;
+            void refreshCssAndApply();
+        }, 5000);
     } catch (e) {
         console.error('[Wallpaper Preload] Error:', e);
     }

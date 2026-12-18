@@ -103,21 +103,17 @@ body > div > .bg-background {{
 /* Encabezados pegajosos (sticky) y tarjetas de comandos con bg-background */
 div.sticky.bg-background,
 [class*="sticky"][class*="bg-background"] {{
-  background-color: rgba(6, 10, 20, 0.92) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  background-color: rgba(6, 10, 20, 0.94) !important;
   border-bottom: 1px solid rgba(0, 240, 255, 0.18) !important;
 }}
 
 [class*="group/run-command"].bg-background,
 .rounded-lg.border.bg-background {{
-  background-color: rgba(8, 13, 25, 0.90) !important;
+  background-color: rgba(8, 13, 25, 0.92) !important;
   border-color: rgba(0, 240, 255, 0.25) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
 }}
 
-/* Modales, Configuraciones (Settings), Diálogos, Popovers y Menús: fondo sólido-translúcido de alto contraste */
+/* Modales, Configuraciones (Settings), Diálogos, Popovers y Menús: alto contraste sin sobrecarga de blur por software */
 dialog,
 [role="dialog"],
 [role="alertdialog"],
@@ -128,10 +124,8 @@ dialog,
 [role="menu"],
 [role="listbox"] {{
   background-color: rgba(6, 10, 20, 0.96) !important;
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
   border: 1px solid rgba(0, 240, 255, 0.35) !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.90), 0 0 24px rgba(0, 240, 255, 0.15) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85) !important;
 }}
 
 [role="dialog"] .bg-background,
@@ -148,9 +142,7 @@ dialog [class*="bg-background"],
 [data-state="open"].fixed.inset-0,
 .fixed.inset-0[class*="bg-black"],
 .fixed.inset-0[class*="backdrop"] {{
-  background-color: rgba(2, 4, 10, 0.72) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  background-color: rgba(2, 4, 10, 0.78) !important;
 }}
 
 /* Sidebar Cyberpunk HUD con borde de neón cian */
@@ -158,10 +150,7 @@ dialog [class*="bg-background"],
 [class*="bg-sidebar"],
 [data-testid="sidebar"] {{
   background-color: rgba(6, 9, 18, 0.88) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
   border-right: 1px solid rgba(0, 240, 255, 0.22) !important;
-  box-shadow: 2px 0 15px rgba(0, 240, 255, 0.05) !important;
 }}
 
 /* Panel principal y área de chat */
@@ -170,7 +159,7 @@ dialog [class*="bg-background"],
   background-color: rgba(6, 9, 16, 0.55) !important;
 }}
 
-/* Tarjetas HUD de mensajes y diálogos (sin afectar barras de progreso bg-secondary-foreground) */
+/* Tarjetas HUD de mensajes y diálogos (optimizadas para 60fps sin backdrop-filter en scroll) */
 [class*="bg-card"],
 [class*="bg-muted"]:not(.h-1):not(.h-1\\.5):not(.h-2),
 .bg-secondary,
@@ -178,10 +167,7 @@ div.group\\/message {{
   background-color: rgba(8, 13, 25, 0.88) !important;
   border: 1px solid rgba(0, 240, 255, 0.22) !important;
   border-radius: 8px !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 240, 255, 0.03) !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  transition: border-color 0.15s ease !important;
 }}
 
 /* Barras de progreso de cuota de modelos (Model Quota) y tooltips */
@@ -190,14 +176,11 @@ div.group\\/message {{
 .h-2.bg-muted {{
   background-color: rgba(255, 255, 255, 0.14) !important;
   border: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
 }}
 
 .bg-secondary-foreground {{
   background-color: #00f0ff !important;
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.65) !important;
   border: none !important;
 }}
 
@@ -206,21 +189,18 @@ div.group\\/message {{
   background-color: rgba(6, 10, 20, 0.98) !important;
   color: #f8fafc !important;
   border: 1px solid rgba(0, 240, 255, 0.45) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85) !important;
   z-index: 99999 !important;
 }}
 
 div.group\\/message:hover {{
   border-color: rgba(0, 240, 255, 0.40) !important;
-  box-shadow: 0 4px 25px rgba(0, 240, 255, 0.12), inset 0 0 15px rgba(0, 240, 255, 0.05) !important;
 }}
 
-/* Tipografía de alto contraste con estética futurista */
+/* Tipografía nítida sin text-shadow masivo en spans de código/chat */
 .text-foreground,
 [class*="text-foreground"],
 p, span, li {{
   color: #f8fafc !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
 }}
 
 .text-secondary-foreground,
@@ -245,7 +225,6 @@ pre {{
   border: 1px solid rgba(0, 240, 255, 0.25) !important;
   border-left: 3px solid #00f0ff !important;
   border-radius: 6px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6) !important;
 }}
 
 code {{
@@ -256,20 +235,18 @@ code {{
 textarea,
 input,
 [contenteditable="true"] {{
-  background-color: rgba(7, 11, 22, 0.90) !important;
+  background-color: rgba(7, 11, 22, 0.92) !important;
   color: #ffffff !important;
   border: 1px solid rgba(0, 240, 255, 0.40) !important;
   border-radius: 8px !important;
-  backdrop-filter: blur(16px) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5) !important;
-  transition: all 0.25s ease !important;
+  transition: border-color 0.15s ease !important;
 }}
 
 textarea:focus,
 input:focus,
 [contenteditable="true"]:focus {{
   border-color: #00f0ff !important;
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.45), inset 0 0 8px rgba(0, 240, 255, 0.15) !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35) !important;
   outline: none !important;
 }}
 
@@ -280,15 +257,11 @@ button[class*="bg-primary"],
   color: #030712 !important;
   font-weight: 600 !important;
   border: 1px solid #00f0ff !important;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4) !important;
-  transition: all 0.2s ease !important;
 }}
 
 button[class*="bg-primary"]:hover,
 .bg-primary:hover {{
   background: linear-gradient(135deg, #38bdf8 0%, #00f0ff 100%) !important;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.65) !important;
-  transform: translateY(-1px) !important;
 }}
 
 /* Scrollbars Cyberpunk Neón */
@@ -476,18 +449,311 @@ input,
 }}
 """
 
+def generate_nature_css(data_uri, wallpaper_name):
+    return f"""/* ======================================================================
+   Antigravity IDE — Snoopy in Nature Glassmorphism Theme
+   Theme: Bosque & Pradera (verde esmeralda, luz cálida y cristal)
+   Wallpaper: {wallpaper_name}
+   ====================================================================== */
+
+:root {{
+  --primary: #8fd694 !important;
+  --primary-foreground: #10241a !important;
+  --nature-leaf: #8fd694 !important;
+  --nature-sun: #f2c14e !important;
+  --nature-moss: #5aab66 !important;
+  --background: rgba(10, 26, 18, 0.40) !important;
+  --color-background: rgba(10, 26, 18, 0.40) !important;
+  --sidebar: rgba(8, 22, 15, 0.80) !important;
+  --color-sidebar-secondary: rgba(12, 30, 20, 0.78) !important;
+  --card: rgba(12, 32, 21, 0.86) !important;
+  --color-card: rgba(12, 32, 21, 0.86) !important;
+  --agy-wallpaper-scrim: radial-gradient(ellipse at 48% 42%, rgba(6, 20, 12, 0.02) 0%, rgba(6, 20, 12, 0.18) 62%, rgba(4, 14, 8, 0.38) 100%) !important;
+}}
+
+/* Limpieza de contenedores anidados para evitar multiplicación de opacidades */
+.agy-shell,
+.agy-sheet,
+[data-split-root],
+[data-testid="aux-pane-split"],
+[data-testid="aux-pane-split"] > div,
+.flex-1.flex.min-h-0,
+.flex-1.flex.min-h-0 > div {{
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}}
+
+/* Fondo de pradera con wallpaper */
+html,
+body {{
+  background: #0a1a10 !important;
+  background-image: url("{data_uri}") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}}
+
+/* Scrim natural: viñeta suave que mantiene visible a Snoopy y da contraste al texto */
+body::before {{
+  content: "" !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: var(--agy-wallpaper-scrim) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}}
+
+/* Solo el contenedor raíz de pantalla completa debe ser transparente */
+div.h-screen.w-screen.bg-background,
+#root > .bg-background,
+body > div > .bg-background {{
+  background-color: transparent !important;
+}}
+
+/* Encabezados pegajosos (sticky) con cristal verde bosque */
+div.sticky.bg-background,
+[class*="sticky"][class*="bg-background"] {{
+  background-color: rgba(9, 24, 16, 0.92) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(143, 214, 148, 0.20) !important;
+}}
+
+[class*="group/run-command"].bg-background,
+.rounded-lg.border.bg-background {{
+  background-color: rgba(11, 28, 18, 0.90) !important;
+  border-color: rgba(143, 214, 148, 0.28) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}}
+
+/* Modales, Configuraciones, Diálogos y Popovers: vidrio bosque de alto contraste */
+dialog,
+[role="dialog"],
+[role="alertdialog"],
+[aria-modal="true"],
+[data-radix-popper-content-wrapper] > *,
+.bg-popover,
+[class*="bg-popover"],
+[role="menu"],
+[role="listbox"] {{
+  background-color: rgba(9, 24, 16, 0.97) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(143, 214, 148, 0.32) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 24px rgba(143, 214, 148, 0.10) !important;
+}}
+
+[role="dialog"] .bg-background,
+[role="dialog"] [class*="bg-background"],
+dialog .bg-background,
+dialog [class*="bg-background"],
+[aria-modal="true"] .bg-background,
+[aria-modal="true"] [class*="bg-background"],
+[role="dialog"] .agy-sheet {{
+  background-color: rgba(9, 24, 16, 0.97) !important;
+}}
+
+/* Oscurecer suavemente el fondo detrás de modales */
+[data-state="open"].fixed.inset-0,
+.fixed.inset-0[class*="bg-black"],
+.fixed.inset-0[class*="backdrop"] {{
+  background-color: rgba(3, 12, 7, 0.62) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}}
+
+/* Sidebar de cristal esmeralda */
+.bg-sidebar,
+[class*="bg-sidebar"],
+[data-testid="sidebar"] {{
+  background-color: rgba(8, 22, 15, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-right: 1px solid rgba(143, 214, 148, 0.22) !important;
+  box-shadow: 2px 0 18px rgba(10, 40, 20, 0.20) !important;
+}}
+
+/* Panel principal y área de chat */
+.agy-sheet,
+.browser-hole-opaque {{
+  background-color: rgba(8, 22, 14, 0.20) !important;
+}}
+
+/* Tarjetas de mensajes, bloques y diálogos: legibilidad 100% nítida */
+[class*="bg-card"],
+[class*="bg-muted"]:not(.h-1):not(.h-1\\.5):not(.h-2),
+.bg-secondary,
+div.group\\/message {{
+  background-color: rgba(12, 32, 21, 0.84) !important;
+  border: 1px solid rgba(143, 214, 148, 0.22) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.38), inset 0 0 12px rgba(143, 214, 148, 0.03) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}}
+
+/* Barras de progreso de cuota de modelos y tooltips */
+.h-1.bg-muted,
+.h-1\\.5.bg-muted,
+.h-2.bg-muted {{
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}}
+
+.bg-secondary-foreground {{
+  background-color: #8fd694 !important;
+  box-shadow: 0 0 8px rgba(143, 214, 148, 0.55) !important;
+  border: none !important;
+}}
+
+[role="tooltip"],
+.react-tooltip {{
+  background-color: rgba(8, 22, 14, 0.98) !important;
+  color: #eef7ea !important;
+  border: 1px solid rgba(143, 214, 148, 0.42) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78) !important;
+  z-index: 99999 !important;
+}}
+
+div.group\\/message:hover {{
+  border-color: rgba(143, 214, 148, 0.40) !important;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.42), inset 0 0 15px rgba(143, 214, 148, 0.05) !important;
+}}
+
+/* Tipografía cálida de alto contraste */
+.text-foreground,
+[class*="text-foreground"],
+p, span, li {{
+  color: #f2f7ee !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+}}
+
+.text-secondary-foreground,
+[class*="text-secondary-foreground"],
+.text-muted-foreground {{
+  color: #c2d8bd !important;
+}}
+
+/* Encabezados con acento vegetal */
+h1, h2, h3, h4, [class*="font-semibold"] {{
+  color: #ffffff !important;
+  letter-spacing: 0.01em !important;
+}}
+
+h1, h2 {{
+  text-shadow: 0 1px 8px rgba(20, 60, 30, 0.55) !important;
+}}
+
+/* Bloques de código */
+pre {{
+  background-color: rgba(6, 18, 11, 0.94) !important;
+  border: 1px solid rgba(143, 214, 148, 0.22) !important;
+  border-left: 3px solid #8fd694 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5) !important;
+}}
+
+code {{
+  color: #a9e7a6 !important;
+}}
+
+/* Caja de entrada / prompt de chat */
+textarea,
+input,
+[contenteditable="true"] {{
+  background-color: rgba(9, 26, 16, 0.90) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(143, 214, 148, 0.40) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  transition: all 0.25s ease !important;
+}}
+
+textarea:focus,
+input:focus,
+[contenteditable="true"]:focus {{
+  border-color: #a9e7a6 !important;
+  box-shadow: 0 0 16px rgba(143, 214, 148, 0.40), inset 0 0 8px rgba(143, 214, 148, 0.12) !important;
+  outline: none !important;
+}}
+
+/* Botones principales con degradado hoja */
+button[class*="bg-primary"],
+.bg-primary {{
+  background: linear-gradient(135deg, #a9e7a6 0%, #5aab66 100%) !important;
+  color: #0c1f13 !important;
+  font-weight: 600 !important;
+  border: 1px solid #8fd694 !important;
+  box-shadow: 0 0 12px rgba(143, 214, 148, 0.30) !important;
+  transition: all 0.2s ease !important;
+}}
+
+button[class*="bg-primary"]:hover,
+.bg-primary:hover {{
+  background: linear-gradient(135deg, #c3f0bf 0%, #6cc070 100%) !important;
+  box-shadow: 0 0 20px rgba(143, 214, 148, 0.50) !important;
+  transform: translateY(-1px) !important;
+}}
+
+/* Scrollbars bosque */
+::-webkit-scrollbar {{
+  width: 6px !important;
+  height: 6px !important;
+}}
+
+::-webkit-scrollbar-track {{
+  background: rgba(5, 15, 9, 0.60) !important;
+}}
+
+::-webkit-scrollbar-thumb {{
+  background: linear-gradient(180deg, #8fd694, #3f8457) !important;
+  border-radius: 4px !important;
+}}
+
+::-webkit-scrollbar-thumb:hover {{
+  background: #a9e7a6 !important;
+  box-shadow: 0 0 10px #8fd694 !important;
+}}
+
+/* Badges y chips */
+[class*="badge"],
+[class*="tag"] {{
+  border: 1px solid rgba(143, 214, 148, 0.34) !important;
+  background-color: rgba(143, 214, 148, 0.10) !important;
+  color: #a9e7a6 !important;
+}}
+
+/* Separadores y bordes sutiles estilo cristal */
+.bg-border,
+.border-border,
+[class*="border-border"] {{
+  border-color: rgba(180, 225, 180, 0.14) !important;
+}}
+"""
+
 def optimize_image_to_data_uri(image_path):
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"No existe la imagen: {image_path}")
 
     with Image.open(image_path) as im:
-        # Si la imagen excede 2880px de ancho, escalar suavemente con Lanczos para optimizar RAM y renderizado
+        # Escalar suavemente a máx. 1920px de ancho para minimizar consumo de RAM, IPC y rasterizado por software
         target_im = im
-        if im.width > 2880:
-            new_h = int(2880 * im.height / im.width)
-            target_im = im.resize((2880, new_h), Image.Resampling.LANCZOS)
+        if im.width > 1920:
+            new_h = int(1920 * im.height / im.width)
+            target_im = im.resize((1920, new_h), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
-        target_im.convert("RGB").save(buf, format="JPEG", quality=93, optimize=True)
+        target_im.convert("RGB").save(buf, format="JPEG", quality=88, optimize=True)
         jpeg_bytes = buf.getvalue()
         b64 = base64.b64encode(jpeg_bytes).decode("ascii")
         return f"data:image/jpeg;base64,{b64}"
@@ -540,7 +806,7 @@ async def inject_live(css_content):
 def main():
     parser = argparse.ArgumentParser(description="Aplica un tema y wallpaper Glassmorphism/Cyberpunk a Google Antigravity IDE.")
     parser.add_argument("image", nargs="?", help="Ruta o nombre del archivo de imagen (JPG, PNG, WebP)")
-    parser.add_argument("--theme", choices=["cyberpunk", "glassmorphism"], default="cyberpunk", help="Tema estético a aplicar ('cyberpunk' predeterminado o 'glassmorphism')")
+    parser.add_argument("--theme", choices=["cyberpunk", "glassmorphism", "snoopy-nature"], default="cyberpunk", help="Tema estético a aplicar ('cyberpunk' predeterminado, 'glassmorphism' o 'snoopy-nature')")
     parser.add_argument("--list", action="store_true", help="Lista las imágenes disponibles en las carpetas de imágenes detectadas")
     args = parser.parse_args()
 
@@ -598,6 +864,8 @@ def main():
     
     if args.theme == "cyberpunk":
         css_content = generate_cyberpunk_css(data_uri, os.path.basename(image_path))
+    elif args.theme == "snoopy-nature":
+        css_content = generate_nature_css(data_uri, os.path.basename(image_path))
     else:
         css_content = generate_glassmorphism_css(data_uri, os.path.basename(image_path))
 

@@ -23,7 +23,7 @@ def _running_antigravity_exes():
                 continue
             exe = raw[0].decode("utf-8", errors="ignore")
             base = os.path.basename(exe).lower()
-            if base in ("antigravity", "antigravity-ide", "agy") and os.path.isfile(exe):
+            if base in ("antigravity", "antigravity-app", "antigravity-ide", "agy") and os.path.isfile(exe):
                 exes.append((exe, raw[1:]))
         except Exception:
             continue
