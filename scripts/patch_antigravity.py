@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
 
 try:
@@ -75,17 +76,19 @@ def detect_unpacked_dirs(asar_path):
 
 
 def patch_asar(asar_path):
-    temp_extract = "/tmp/agy_master_extract"
-    temp_repack = "/tmp/agy_master_repack.asar"
-    temp_unpacked = f"{temp_repack}.unpacked"
-
-    for p in (temp_extract, temp_unpacked):
-        if os.path.exists(p):
-            shutil.rmtree(p)
-    if os.path.exists(temp_repack):
-        os.remove(temp_repack)
+    tmpdir = tempfile.mkdtemp(prefix="agy_")
+    temp_extract = os.path.join(tmpdir, "extract")
+    temp_repack = os.path.join(tmpdir, "repack.asar")
 
     backup_clean_asar(asar_path)
+
+    try:
+        _patch_asar_in_tmpdir(asar_path, temp_extract, temp_repack)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def _patch_asar_in_tmpdir(asar_path, temp_extract, temp_repack):
 
     print(f"1. Extrayendo {asar_path}...")
     subprocess.run(["npx", "--yes", "@electron/asar", "extract", asar_path, temp_extract], check=True)
@@ -284,18 +287,11 @@ def patch_asar(asar_path):
         if not os.path.isdir(os.path.join(temp_extract, e.lstrip("/")))
     ]
     if missing_files:
-        shutil.rmtree(temp_extract, ignore_errors=True)
-        shutil.rmtree(temp_unpacked, ignore_errors=True)
-        os.remove(temp_repack)
         raise RuntimeError(f"Faltan {len(missing_files)} archivo(s) en app.asar reempaquetado: {missing_files[:5]}; abortando.")
 
     shutil.copy2(temp_repack, asar_path)
-    shutil.rmtree(temp_extract, ignore_errors=True)
-    shutil.rmtree(temp_unpacked, ignore_errors=True)
-    if os.path.exists(temp_repack):
-        os.remove(temp_repack)
 
-    print(f"🎉 ¡Parche seguro V3 aplicado con éxito en {asar_path} ({os.path.getsize(asar_path)} bytes)!")
+    print(f"🎉 ¡Parche seguro V3.1 aplicado con éxito en {asar_path} ({os.path.getsize(asar_path)} bytes)!")
 
 
 def main():

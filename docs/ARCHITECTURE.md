@@ -1,42 +1,35 @@
-# Arquitectura del Motor de Persistencia Indestructible (Doble Blindaje)
+# Arquitectura del Arnés de Persistencia y Rendimiento (V3.1)
 
 ## Introducción
 
-Google Antigravity 2.0 (v2.9.1+) es una aplicación basada en **Electron** que encapsula una arquitectura web moderna (SPA servida localmente por un backend interno en Go / `language_server`). 
+Google Antigravity 2.0 (v2.38–v2.42+) es una aplicación **Electron** con `contextIsolation: true` que sirve su interfaz SPA localmente mediante `language_server` en `127.0.0.1`. Para personalizar fondos y temas sin comprometer el arranque ni el rendimiento bajo renderizado por software (`--disable-gpu`), el arnés combina IPC asíncrono con verificación `mtimeMs` y CSS ligero.
 
-Al no ser un fork de VS Code y tener `devTools: false` en producción sin sistema de extensiones para temas, la personalización requiere una solución a nivel de runtime Electron.
+## Desafíos Técnicos Resueltos
 
-## El Desafío Técnico de la SPA
+1. **Anti-deadlock en arranque:** Antigravity 2.38+ removió canales heredados como `storage:get-items-sync`. Llamar `ipcRenderer.sendSync` sin handler registrado congela el renderer al arrancar. Por ello, V3/V3.1 usa exclusivamente **IPC asíncrono** (`ipcMain.handle` / `ipcRenderer.invoke`), validado con `node --check` y preservando `app.asar.unpacked` (`node_modules/chrome-devtools-mcp`) y los flags nativos de `main.js`.
+2. **Contraste de Modales, Settings y Barras de Cuota:** Evitar reglas globales `.bg-background { background: transparent }` o `[class*="bg-secondary"]` que transparentan diálogos de configuración (`dialog`, `[role="dialog"]`) u ocultan barras de cuota (`.bg-secondary-foreground`).
+3. **Rendimiento bajo `--disable-gpu`:** Desactivar `backdrop-filter: blur(...)` en tarjetas con scroll, evitar `text-shadow` por token en `p, span, li`, reducir imágenes a máx. `1920px` (JPEG `quality=88`) y verificar `statSync().mtimeMs` por IPC para evitar lecturas de disco redundantes.
 
-Durante las pruebas iniciales observamos que los estilos inyectados mediante `did-finish-load` clásico o `insertCSS` básico desaparecían por dos razones:
-
-1. **Hidratación y Remontaje React/Tailwind:** La SPA cubre la pantalla con `<div class="h-screen w-screen flex flex-col bg-background text-foreground">`, aplicando `--background: #101010` (negro sólido) sobre el `body`.
-2. **Reinicio de Puerto Dinámico (`language_server`):** Cuando el servidor de lenguaje interno renueva su puerto dinámico, el proceso principal de Electron ejecuta `win.loadURL(newUrl)`, destruyendo el contexto JS de la página previa.
-3. **Navegación Interna (HTML5 History API):** Los cambios de proyecto, chat o explorador se realizan mediante `pushState`/`replaceState` sin recargar la ventana completa de Electron.
-
-## La Solución: 5 Niveles de Blindaje
+## Capas del Arnés V3.1
 
 ```mermaid
 graph TD
-    A[Electron Main Process: utils.js] -->|1. Native insertCSS| B[Chromium Engine]
-    C[Renderer Context: preload.js] -->|2. Inyección Inmediata| D[DOM: document.head]
-    C -->|3. MutationObserver| D
-    C -->|4. History API Interceptor| D
-    C -->|5. Heartbeat 800ms| D
-    D -->|Estilos Glassmorphism Activos| E[UI de Antigravity 2.0]
+    A["Main Process: ipcHandlers.js"] -->|"ipcMain.handle('agy:get-wallpaper-css') + statSync mtimeMs"| B["Electron IPC"]
+    B -->|"Solo transfiere CSS si mtime cambió"| C["Preload: preload.js"]
+    C -->|"DOM top-level Hub (sin data:/about:)"| D["style#agy-wallpaper-css en head"]
+    C -->|"MutationObserver en head (subtree: false)"| D
+    C -->|"Polling cada 5000ms (si !document.hidden)"| B
 ```
 
-### 1. Nivel Preload (`preload.js`)
-El script de precarga se ejecuta en cada ventana y marco con privilegios de Node.js (`fs`, `path`, `os`) antes de que el contenido web empiece a ejecutarse. Lee directamente `~/.gemini/antigravity/custom/wallpaper.css` e inserta `<style id="agy-wallpaper-css">`.
+### 1. Canal IPC con caché por `mtimeMs` (`ipcHandlers.js`)
+Al recibir `knownMtime` desde el renderer, el proceso principal consulta únicamente `fs.statSync(wallpaper.css).mtimeMs`. Si el archivo no cambió, responde `{ unchanged: true, mtime }` sin leer el disco (~30 bytes en IPC).
 
-### 2. MutationObserver
-Un observador continuo montado en `document.documentElement` detecta cualquier mutación del árbol DOM. Si el framework frontend remueve o altera el nodo de estilos, el observador lo reinyecta en el mismo ciclo de eventos.
+### 2. Observer acotado a `<head>` y polling consciente de visibilidad (`preload.js`)
+* Filtra únicamente el frame principal de la Hub UI (ignorando `isRemoteWindow`, iframes y URLs `data:`/`about:`).
+* `MutationObserver` observa solo `document.head` con `subtree: false`, evitando ejecuciones durante el streaming de mensajes o escritura.
+* El refresco cada `5000 ms` se pausa automáticamente cuando `document.hidden` es `true`.
 
-### 3. Intercepción de History API
-Se sobrescriben `history.pushState` y `history.replaceState`, y se escucha el evento `popstate`. Cualquier cambio de ruta SPA reasegura los estilos.
-
-### 4. Heartbeat Periódico (800 ms)
-Un intervalo liviano verifica periódicamente la integridad del nodo y detecta si el archivo en disco fue modificado por `apply_wallpaper.py`, actualizando la ventana automáticamente en menos de un segundo sin recargas de página.
-
-### 5. Respaldo Nativo de Chromium (`utils.js`)
-El proceso principal de Electron conecta `win.webContents.insertCSS()` a los eventos `did-finish-load`, `dom-ready`, `did-navigate` y `did-navigate-in-page`.
+### 3. Seguridad e Integridad (`scripts/`)
+* Uso obligatorio de `tempfile.TemporaryDirectory` / `tempfile.mkdtemp(prefix="agy_")` (mitigación CWE-377).
+* Respaldo automático con verificación criptográfica `backup.sha256` antes de modificar `app.asar`.
+* Validación sintáctica (`node --check`) y comprobación de manifiesto (`asar list`) antes de reemplazar el archivo activo.
