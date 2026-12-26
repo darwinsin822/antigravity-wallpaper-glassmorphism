@@ -154,7 +154,7 @@ def _patch_asar_in_tmpdir(asar_path, temp_extract, temp_repack):
 
     preload_patch = """
 // ============================================================================
-// SISTEMA PERMANENTE DE WALLPAPER CYBERPUNK / GLASSMORPHISM (OPTIMIZED V3.1)
+// SISTEMA PERMANENTE DE WALLPAPER CYBERPUNK / GLASSMORPHISM (OPTIMIZED V3.2)
 // ============================================================================
 (function() {
     try {
@@ -228,6 +228,7 @@ def _patch_asar_in_tmpdir(asar_path, temp_extract, temp_repack):
         if (typeof g.addEventListener === 'function') {
             g.addEventListener('DOMContentLoaded', () => { applyCachedStyle(); void refreshCssAndApply(); });
             g.addEventListener('load', () => { applyCachedStyle(); void refreshCssAndApply(); });
+            g.addEventListener('focus', () => { void refreshCssAndApply(); });
         }
 
         function setupObserver() {
@@ -254,7 +255,7 @@ def _patch_asar_in_tmpdir(asar_path, temp_extract, temp_repack):
             const doc = typeof document !== 'undefined' ? document : (g.document || null);
             if (doc && doc.hidden) return;
             void refreshCssAndApply();
-        }, 5000);
+        }, 10000);
     } catch (e) {
         console.error('[Wallpaper Preload] Error:', e);
     }

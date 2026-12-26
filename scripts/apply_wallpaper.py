@@ -69,8 +69,11 @@ def generate_cyberpunk_css(data_uri, wallpaper_name):
   -webkit-backdrop-filter: none !important;
 }}
 
-/* Fondo Cyberpunk con wallpaper */
-html,
+/* Fondo Cyberpunk con wallpaper (pintado únicamente en body para evitar doble render) */
+html {{
+  background: #05070f !important;
+}}
+
 body {{
   background: #05070f !important;
   background-image: url("{data_uri}") !important;
@@ -159,7 +162,7 @@ dialog [class*="bg-background"],
   background-color: rgba(6, 9, 16, 0.55) !important;
 }}
 
-/* Tarjetas HUD de mensajes y diálogos (optimizadas para 60fps sin backdrop-filter en scroll) */
+/* Tarjetas HUD de mensajes y diálogos (optimizadas para 60fps sin backdrop-filter ni transiciones en scroll) */
 [class*="bg-card"],
 [class*="bg-muted"]:not(.h-1):not(.h-1\\.5):not(.h-2),
 .bg-secondary,
@@ -167,7 +170,6 @@ div.group\\/message {{
   background-color: rgba(8, 13, 25, 0.88) !important;
   border: 1px solid rgba(0, 240, 255, 0.22) !important;
   border-radius: 8px !important;
-  transition: border-color 0.15s ease !important;
 }}
 
 /* Barras de progreso de cuota de modelos (Model Quota) y tooltips */
@@ -209,14 +211,10 @@ p, span, li {{
   color: #cbd5e1 !important;
 }}
 
-/* Encabezados y títulos con resplandor cian */
+/* Encabezados y títulos */
 h1, h2, h3, h4, [class*="font-semibold"] {{
   color: #ffffff !important;
   letter-spacing: 0.02em !important;
-}}
-
-h1, h2 {{
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.4) !important;
 }}
 
 /* Terminal de código: Bloques de código pre y code */
@@ -239,7 +237,6 @@ input,
   color: #ffffff !important;
   border: 1px solid rgba(0, 240, 255, 0.40) !important;
   border-radius: 8px !important;
-  transition: border-color 0.15s ease !important;
 }}
 
 textarea:focus,
@@ -747,16 +744,16 @@ def optimize_image_to_data_uri(image_path):
         raise FileNotFoundError(f"No existe la imagen: {image_path}")
 
     with Image.open(image_path) as im:
-        # Escalar suavemente a máx. 1920px de ancho para minimizar consumo de RAM, IPC y rasterizado por software
+        # Escalar a máx. 1600px y codificar en WebP para reducir RAM, payload IPC (~4-5x menos) y rasterizado CPU
         target_im = im
-        if im.width > 1920:
-            new_h = int(1920 * im.height / im.width)
-            target_im = im.resize((1920, new_h), Image.Resampling.LANCZOS)
+        if im.width > 1600:
+            new_h = int(1600 * im.height / im.width)
+            target_im = im.resize((1600, new_h), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
-        target_im.convert("RGB").save(buf, format="JPEG", quality=88, optimize=True)
-        jpeg_bytes = buf.getvalue()
-        b64 = base64.b64encode(jpeg_bytes).decode("ascii")
-        return f"data:image/jpeg;base64,{b64}"
+        target_im.convert("RGB").save(buf, format="WEBP", quality=82, method=4)
+        webp_bytes = buf.getvalue()
+        b64 = base64.b64encode(webp_bytes).decode("ascii")
+        return f"data:image/webp;base64,{b64}"
 
 async def inject_live(css_content):
     port_file = get_devtools_port_file()
